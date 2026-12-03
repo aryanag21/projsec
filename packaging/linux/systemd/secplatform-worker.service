@@ -1,0 +1,26 @@
+[Unit]
+Description=SecPlatform Controlled Linux Analysis Worker (Zeek / EMBA / Binwalk)
+After=network.target
+
+[Service]
+Type=simple
+User=secplatform-worker
+Group=secplatform-worker
+WorkingDirectory=/opt/secplatform
+# Requires SECPLATFORM_WORKER_TOKEN provided in /etc/secplatform/worker.env (chmod 0600)
+EnvironmentFile=/etc/secplatform/worker.env
+ExecStart=/opt/secplatform/.venv/bin/uvicorn worker.communication.server:create_worker_app_from_env --factory --host 127.0.0.1 --port 8744
+Restart=on-failure
+RestartSec=5s
+
+# Tight isolation for untrusted firmware & PCAP extraction
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/secplatform-worker
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
+AmbientCapabilities=CAP_NET_RAW
+
+[Install]
+WantedBy=multi-user.target

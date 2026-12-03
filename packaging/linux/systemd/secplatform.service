@@ -1,0 +1,32 @@
+[Unit]
+Description=Local-First Security Auditing Platform Backend & Dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=secplatform
+Group=secplatform
+WorkingDirectory=/opt/secplatform/backend
+Environment=SECPLATFORM_DATA_DIR=/var/lib/secplatform/data
+Environment=SECPLATFORM_ENVIRONMENT=prod
+Environment=SECPLATFORM_OS_FAMILY=linux
+Environment=SECPLATFORM_PACKAGING_PROFILE=wizard_default
+Environment=SECPLATFORM_SAST_PROFILE=semgrep_open_rules
+Environment=SECPLATFORM_AI_ENABLED=false
+ExecStart=/opt/secplatform/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8443 --no-access-log
+Restart=on-failure
+RestartSec=5s
+
+# Systemd sandboxing controls
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/secplatform
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,1716 @@
+
+Software Requirements Specification (SRS)
+Local-First Security Auditing and Assessment Platform
+
+Version 1.0 · Initial Release · 26 November 2026
+1. Introduction
+1.1 Purpose
+
+This document defines the software requirements for a cross-platform, on-premise security auditing platform designed to help small and medium-sized businesses identify, assess, prioritise and remediate security weaknesses in their software, infrastructure, networks and connected devices.
+
+The platform will combine existing open-source security tools with a unified analysis engine, central dashboard and findings-management system. It will provide actionable security assessments without requiring customers to upload their source code, firmware or network traffic to an external cloud service.
+1.2 Scope
+
+The application will:
+
+    Discover and maintain an inventory of authorised devices, services and network assets.
+
+    Analyse source code, dependencies, configuration files and firmware.
+
+    Identify exposed services, insecure configurations and network vulnerabilities.
+
+    Monitor authorised network traffic for insecure communications and potential data leakage.
+
+    Assess APIs and web application security.
+
+    Identify vulnerable software components and exposed secrets.
+
+    Correlate findings across different assessment sources.
+
+    Prioritise findings according to severity, confidence and exposure.
+
+    Provide evidence-backed remediation recommendations.
+
+    Track findings and verify whether reported issues have been resolved.
+
+    Generate security assessment reports.
+
+The application will have Linux and Windows editions, sharing a common analysis engine and dashboard.
+1.3 Intended users
+
+User
+	
+
+Responsibilities
+
+Business owner / administrator
+	
+
+Configure the environment, review security status and reports
+
+IT administrator
+	
+
+Manage assets, scans, configurations and remediation
+
+Software developer
+	
+
+Review source-code and dependency findings
+
+Security analyst
+	
+
+Investigate evidence, validate vulnerabilities and track remediation
+1.4 Definitions
+
+Term
+	
+
+Meaning
+
+SAST
+	
+
+Static Application Security Testing
+
+CVE
+	
+
+Common Vulnerabilities and Exposures
+
+SBOM
+	
+
+Software Bill of Materials
+
+API
+	
+
+Application Programming Interface
+
+Firmware
+	
+
+Software embedded in hardware devices
+
+IOC
+	
+
+Indicator of Compromise
+
+Asset
+	
+
+A device, application, service, repository or other monitored resource
+
+Finding
+	
+
+A detected or suspected security issue
+
+Correlation
+	
+
+Linking related findings across different analysis sources
+
+Baseline
+	
+
+A known-approved configuration used to identify deviations
+1.5 Product objectives
+
+    Provide a centralised security assessment platform for small businesses.
+
+    Reduce dependence on separate security tools and specialist personnel.
+
+    Keep sensitive business information within the customer's environment.
+
+    Combine static, dynamic and network-based security assessment.
+
+    Convert technical scan results into understandable, prioritised remediation tasks.
+
+    Provide a consistent experience across Linux and Windows.
+
+2. Overall Description
+2.1 Product perspective
+
+The product is a standalone, locally deployed security auditing platform. It will integrate established security tools rather than independently reimplementing every scanning capability.
+
+The platform's own software will be responsible for orchestration, asset management, result normalisation, correlation, risk prioritisation, remediation tracking and reporting.
+
+High-level system architecture
+
+Central Local Dashboard
+
+Asset inventory · Scan management · Findings · Reports
+
+Core Security Engine
+
+Orchestration · Normalisation · Correlation · Risk scoring · Remediation
+
+Linux Edition
+
+Linux collectors and system adapters
+
+Windows Edition
+
+Windows collectors and system adapters
+
+Security Assessment Modules
+
+Code · Dependencies · Firmware · Network · Traffic · APIs · Configuration · Runtime
+
+The platform will run inside the customer's network. Source code, firmware, scan results and captured traffic will remain local.
+2.2 Operating environment
+
+Component
+	
+
+Technology / environment
+
+Dashboard
+	
+
+React and TypeScript
+
+Backend
+	
+
+Python with FastAPI
+
+Core analysis
+	
+
+Python-based orchestration and analysis modules
+
+Database
+	
+
+SQLite for the initial release
+
+Asset and relationship graph
+	
+
+NetworkX
+
+Linux edition
+	
+
+Linux services and OS-specific collectors
+
+Windows edition
+	
+
+Windows services and OS-specific collectors
+
+Network capture
+	
+
+libpcap on Linux and Npcap on Windows
+
+Packaging
+	
+
+Linux packages and Windows installer/service
+
+The final implementation versions will be selected during development and dependency compatibility testing.
+2.3 Product constraints
+
+    The application must operate without mandatory cloud processing.
+
+    Both operating systems must use a common findings format and analysis engine.
+
+    OS-specific functionality must be implemented through separate adapters.
+
+    All active testing must be restricted to authorised targets.
+
+    The system must not automatically modify production configurations or apply patches.
+
+    Untrusted source code, firmware and build artefacts must be analysed in isolation.
+
+    Existing scanners must be integrated through controlled interfaces.
+
+    The first release must remain manageable on typical small-business infrastructure.
+
+2.4 Assumptions and dependencies
+
+    The customer has permission to assess the registered systems and networks.
+
+    The platform has sufficient privileges for the assessment selected.
+
+    Network traffic visibility depends on the customer's network configuration, such as a mirrored switch port or gateway capture.
+
+    Endpoint-specific monitoring requires an installed endpoint collector or agent.
+
+    Vulnerability intelligence and software vulnerability databases are periodically updated.
+
+    Some analysis capabilities will depend on the programming language, firmware format and protocols supported by the integrated tools.
+
+3. Functional Requirements
+
+The following requirements define the functionality included in the initial release. They are mandatory requirements, not a list of future possibilities.
+3.1 Environment and asset management
+
+FR-01: Environment registration
+
+The system shall allow an administrator to register the organisation's assessment environment, including its name, operating systems, network ranges, source-code repositories, firmware files and application endpoints.
+
+FR-02: Asset discovery
+
+The system shall discover authorised network assets, including reachable hosts, IP addresses, hostnames, open ports and detected services.
+
+FR-03: Asset inventory
+
+The system shall maintain a central inventory of discovered assets and allow administrators to view, edit, categorise and remove registered assets.
+
+FR-04: Asset relationships
+
+The system shall maintain relationships between assets, services, applications, repositories, dependencies and identified security findings.
+
+FR-05: Scope management
+
+The system shall allow administrators to define permitted IP ranges, hosts, repositories, URLs and other assessment targets before scans are executed.
+3.2 Source-code security analysis
+
+FR-06: Static source-code analysis
+
+The system shall analyse supported source-code repositories to identify common security weaknesses, including:
+
+    SQL injection.
+
+    Command injection.
+
+    Cross-site scripting.
+
+    Insecure input handling.
+
+    Hardcoded credentials and secrets.
+
+    Insecure cryptographic implementations.
+
+    Insecure authentication and authorisation patterns.
+
+    Potential sensitive-data exposure.
+
+    Unsafe file and path handling.
+
+FR-07: Source-code evidence
+
+For each source-code finding, the system shall provide the affected repository, file path, line number where available, issue description and supporting evidence.
+
+FR-08: Repository scanning
+
+The system shall support scanning a registered local repository and allow the administrator to initiate a new scan after code changes.
+3.3 Secret detection
+
+FR-09: Secret identification
+
+The system shall scan registered source repositories and supported configuration files for exposed secrets, including API keys, access tokens, private keys, passwords and connection strings.
+
+FR-10: Secret risk assessment
+
+The system shall identify the type and location of a detected secret, assess its potential impact and provide remediation guidance without unnecessarily displaying or storing the complete secret value.
+3.4 Dependency and software supply-chain analysis
+
+FR-11: Dependency identification
+
+The system shall identify direct and transitive software dependencies from supported project manifests and package-management files.
+
+FR-12: Vulnerability detection
+
+The system shall compare identified software components and versions against available vulnerability databases to identify known vulnerabilities.
+
+FR-13: SBOM generation
+
+The system shall generate a Software Bill of Materials for supported projects and software artefacts.
+
+FR-14: Dependency risk assessment
+
+The system shall display affected components, detected versions, associated vulnerability identifiers, severity and available remediation information.
+
+FR-15: Container analysis
+
+The system shall analyse supported container images and Docker-related configuration files for vulnerable packages, exposed secrets and insecure configurations.
+3.5 Firmware security analysis
+
+FR-16: Firmware ingestion
+
+The system shall allow administrators to upload or register firmware images for security analysis.
+
+FR-17: Firmware extraction
+
+The system shall extract supported firmware filesystems and components for inspection.
+
+FR-18: Firmware vulnerability checks
+
+The system shall identify potential security weaknesses, including:
+
+    Embedded credentials and hardcoded secrets.
+
+    Insecure configuration files.
+
+    Vulnerable software components.
+
+    Exposed private keys and certificates.
+
+    Insecure services and communication settings.
+
+    Potentially unsafe firmware update mechanisms.
+
+    Debugging interfaces or configurations exposed in firmware artefacts.
+
+FR-19: Firmware findings
+
+The system shall record the firmware image, affected file or component, evidence, severity and recommended remediation for each finding.
+3.6 Network and infrastructure assessment
+
+FR-20: Host and service discovery
+
+The system shall scan authorised network ranges to identify reachable hosts, open ports and running services.
+
+FR-21: Service identification
+
+The system shall identify service types and versions where possible and associate them with relevant assets.
+
+FR-22: Network vulnerability assessment
+
+The system shall perform authorised checks against discovered services to identify known vulnerabilities and common security misconfigurations.
+
+FR-23: TLS and certificate assessment
+
+The system shall assess supported network services for insecure TLS configurations, weak protocols, invalid or expired certificates and other common transport-security weaknesses.
+
+FR-24: Exposed service identification
+
+The system shall flag potentially risky exposed services, including unnecessary administrative interfaces, databases and remote-access services.
+
+FR-25: Firewall and network configuration assessment
+
+The system shall inspect supported firewall and network configurations to identify permissive rules, unnecessary exposure and potentially unsafe settings.
+
+FR-26: Network segmentation assessment
+
+The system shall identify potential unintended communication paths between registered network assets and zones, where sufficient network visibility and configuration information are available.
+3.7 Network traffic monitoring and data leakage detection
+
+FR-27: Traffic capture
+
+The system shall support authorised passive network traffic capture through the configured network interface.
+
+FR-28: Traffic protocol analysis
+
+The system shall analyse captured traffic to identify communication protocols, participating hosts, connection patterns and potentially insecure communications.
+
+FR-29: Insecure communication detection
+
+The system shall identify supported instances of plaintext communication and insecure protocols that may expose sensitive information.
+
+FR-30: Data leakage detection
+
+The system shall detect potential sensitive-data exposure in supported network traffic, including credentials, tokens and other identifiable sensitive information.
+
+FR-31: External communication analysis
+
+The system shall identify communication with external destinations and provide relevant connection details for administrator review.
+
+FR-32: Traffic evidence
+
+The system shall associate traffic-based findings with available timestamps, source and destination addresses, protocols and supporting packet or connection metadata.
+3.8 API and web application security
+
+FR-33: API endpoint assessment
+
+The system shall allow administrators to register API and web application endpoints for authorised security testing.
+
+FR-34: API security checks
+
+The system shall perform supported checks for common API and web application vulnerabilities, including:
+
+    Missing or inconsistent authentication.
+
+    Insecure authorisation and access-control behaviour.
+
+    Potential object-level authorisation weaknesses.
+
+    Excessive sensitive-data exposure.
+
+    Injection vulnerabilities.
+
+    Insecure HTTP and TLS configurations.
+
+    Common security-header and configuration weaknesses.
+
+FR-35: API endpoint inventory
+
+The system shall maintain an inventory of registered and discovered API endpoints where supported by the assessment method.
+
+FR-36: API findings
+
+The system shall record the affected endpoint, request method, vulnerability category, evidence and remediation recommendation.
+3.9 Configuration and patch assessment
+
+FR-37: Configuration assessment
+
+The system shall inspect supported operating-system, application, database, container and network configuration files for insecure settings.
+
+FR-38: Configuration baseline
+
+The system shall maintain approved configuration baselines for supported assets.
+
+FR-39: Configuration drift detection
+
+The system shall compare current supported configurations against registered baselines and identify relevant deviations.
+
+FR-40: Software version assessment
+
+The system shall identify installed software versions on supported assets where the required inventory information is available.
+
+FR-41: Patch availability assessment
+
+The system shall identify known security updates and patches applicable to supported software components and operating systems.
+
+FR-42: Patch prioritisation
+
+The system shall prioritise outstanding patches based on vulnerability severity, exploit information, asset exposure and potential impact.
+3.10 Finding management and correlation
+
+FR-43: Unified finding format
+
+The system shall convert results from integrated security tools into a common internal finding format.
+
+FR-44: Finding deduplication
+
+The system shall identify duplicate findings originating from multiple scanning tools and associate them with a common issue where appropriate.
+
+FR-45: Cross-layer correlation
+
+The system shall correlate related findings across source code, dependencies, firmware, APIs, infrastructure and network traffic.
+
+FR-46: Finding classification
+
+The system shall classify findings according to vulnerability category, affected asset, severity, confidence and assessment source.
+
+FR-47: Finding lifecycle
+
+The system shall allow findings to be marked as open, under review, confirmed, false positive, resolved or accepted risk.
+
+FR-48: Historical tracking
+
+The system shall maintain a history of scans, findings, status changes and remediation activities.
+3.11 Risk prioritisation and remediation
+
+FR-49: Risk scoring
+
+The system shall calculate a risk score for each finding based on severity, confidence, exposure and potential business impact.
+
+FR-50: Remediation recommendations
+
+The system shall provide actionable remediation guidance for identified findings, including affected components and recommended corrective actions.
+
+FR-51: Remediation prioritisation
+
+The system shall organise findings into a prioritised remediation list to help administrators address the most significant risks first.
+
+FR-52: Fix verification
+
+The system shall allow administrators to rerun relevant assessments and determine whether previously identified findings have been resolved.
+3.12 Dashboard and reporting
+
+FR-53: Security dashboard
+
+The system shall provide a central dashboard showing the organisation's security status, asset inventory, recent scans, unresolved findings and risk distribution.
+
+FR-54: Finding details
+
+The system shall allow users to open individual findings and view their evidence, affected assets, severity, confidence and remediation instructions.
+
+FR-55: Scan management
+
+The system shall allow authorised users to start, stop, view and review supported scans.
+
+FR-56: Security reports
+
+The system shall generate reports containing:
+
+    Assessment scope and date.
+
+    Assets assessed.
+
+    Tools and assessment categories used.
+
+    Identified findings and their severity.
+
+    Evidence and affected components.
+
+    Remediation recommendations.
+
+    Scan coverage and limitations.
+
+FR-57: Report export
+
+The system shall support exporting security reports in a commonly readable format, such as PDF.
+3.13 Platform and operating-system support
+
+FR-58: Linux edition
+
+The system shall provide a Linux installation with the required Linux-specific collectors, network interfaces and service management.
+
+FR-59: Windows edition
+
+The system shall provide a Windows installation with the required Windows-specific collectors, network interfaces and service management.
+
+FR-60: Shared analysis engine
+
+Both editions shall use the same core analysis logic, asset model, findings format, risk-scoring methodology and dashboard functionality.
+
+FR-61: Local data storage
+
+The system shall store assessment results, configuration information, asset inventories and historical records locally.
+
+FR-62: Local operation
+
+The system shall not require an external cloud service to perform its core security assessment and findings-management functions.
+4. External Software and Application Dependencies
+
+The platform will integrate existing open-source security applications to provide established scanning capabilities. The central application will orchestrate these tools and process their outputs.
+
+The following is the proposed initial-release integration set, rather than every repository considered during research.
+
+Application
+	
+
+Primary responsibility
+	
+
+Platform integration
+
+Nmap
+	
+
+Host discovery, port scanning and service identification
+	
+
+Network assessment engine
+
+Nuclei
+	
+
+Known vulnerability and configuration checks
+	
+
+Network and application assessment
+
+Zeek
+	
+
+Network protocol and connection analysis
+	
+
+Passive traffic analysis
+
+Semgrep
+	
+
+Source-code security analysis
+	
+
+SAST engine
+
+Gitleaks
+	
+
+Exposed credentials and secrets
+	
+
+Secret scanning
+
+Trivy
+	
+
+Vulnerability, container and configuration checks
+	
+
+Dependency and container assessment
+
+Syft
+	
+
+SBOM generation
+	
+
+Software inventory
+
+Grype
+	
+
+Vulnerability matching against software components
+	
+
+Dependency vulnerability assessment
+
+Checkov
+	
+
+Infrastructure and configuration checks
+	
+
+Configuration assessment
+
+EMBA
+	
+
+Firmware extraction and security analysis
+	
+
+Firmware assessment
+
+Binwalk
+	
+
+Firmware structure and filesystem extraction
+	
+
+Firmware preprocessing
+
+OWASP ZAP
+	
+
+Web and API security testing
+	
+
+Application assessment
+
+Important integration rule: the platform must not run every tool independently for every scan. The orchestration engine will select tools according to the asset type and assessment requested. For example, a firmware upload should trigger firmware analysis tools, not network scanners.
+4.1 Internal application modules
+
+The following are modules developed as part of the platform, not separate third-party applications:
+
+    User interface and dashboard.
+
+    Environment and asset manager.
+
+    Scan orchestration engine.
+
+    Network assessment manager.
+
+    Source-code assessment manager.
+
+    Dependency and SBOM manager.
+
+    Firmware assessment manager.
+
+    Traffic analysis manager.
+
+    API assessment manager.
+
+    Configuration assessment manager.
+
+    Finding normalisation and deduplication engine.
+
+    Asset and finding correlation engine.
+
+    Risk-scoring engine.
+
+    Remediation and verification manager.
+
+    Reporting engine.
+
+    Local database and audit-history manager.
+
+    Linux and Windows system adapters.
+
+4.2 Dependency selection and redundancy control
+
+The integrated applications have overlapping capabilities. The platform shall assign a primary responsibility to each tool to avoid unnecessary duplicate scans.
+
+    Trivy will provide broad vulnerability and configuration scanning, while Syft and Grype will provide dedicated SBOM generation and vulnerability matching where those functions are required.
+
+    Gitleaks will perform dedicated secret scanning; secret-related results from other tools will be normalised and deduplicated.
+
+    Nmap will handle discovery and service identification; Nuclei will handle template-based security checks against authorised targets.
+
+    Zeek will handle passive traffic and protocol analysis. It will not be used as a replacement for active vulnerability scanning.
+
+    EMBA will perform firmware security analysis, with Binwalk used for firmware identification and extraction where needed.
+
+    OWASP ZAP will handle web/API testing; Nuclei will cover relevant template-based checks without needlessly repeating the same tests.
+
+The platform's own correlation engine will be responsible for combining overlapping results rather than forcing users to manage each scanner separately.
+5. Non-Functional Requirements
+5.1 Performance
+
+NFR-01: The dashboard shall load the main security overview within five seconds under normal operating conditions.
+
+NFR-02: The system shall support multiple assessment tasks without blocking dashboard access.
+
+NFR-03: Scan execution shall support background processing so users can continue using the application while scans are running.
+
+NFR-04: The system shall process scanner results incrementally where supported rather than waiting for every scan to finish before displaying findings.
+
+NFR-05: Resource-intensive operations, particularly firmware extraction and traffic analysis, shall be isolated from the main dashboard process.
+5.2 Security
+
+NFR-06: The system shall provide authenticated access to the local dashboard.
+
+NFR-07: The system shall implement role-based access controls for administrative and standard users.
+
+NFR-08: The system shall restrict active security testing to explicitly authorised targets.
+
+NFR-09: The system shall use safe, non-destructive scanning profiles by default.
+
+NFR-10: Intrusive or potentially disruptive tests shall require explicit administrator approval.
+
+NFR-11: Source code, firmware and other untrusted input files shall be processed in isolated execution environments.
+
+NFR-12: Sensitive information, including credentials and captured traffic, shall not be transmitted to external services by default.
+
+NFR-13: The system shall protect stored credentials, authentication tokens and other sensitive configuration information.
+
+NFR-14: The system shall maintain audit records of administrative actions and scan execution.
+
+NFR-15: The platform shall not automatically apply patches, change firewall rules or modify production configurations.
+5.3 Reliability
+
+NFR-16: Failure of an individual scanner shall not cause the entire platform to terminate.
+
+NFR-17: The system shall record failed, interrupted and incomplete scans.
+
+NFR-18: The system shall preserve completed findings if a scan or individual assessment module fails.
+
+NFR-19: The database shall support backup and restoration of platform configuration and assessment history.
+
+NFR-20: The system shall distinguish confirmed findings from suspected issues and findings requiring manual validation.
+5.4 Usability
+
+NFR-21: The dashboard shall present security information in a way that can be understood by users without specialist cybersecurity knowledge.
+
+NFR-22: Technical users shall be able to inspect detailed evidence, affected files, endpoints, service information and scanner outputs.
+
+NFR-23: The system shall provide clear remediation instructions rather than displaying vulnerability identifiers alone.
+
+NFR-24: Users shall be able to filter and search findings by severity, category, asset, status and assessment date.
+5.5 Maintainability and portability
+
+NFR-25: The application shall use modular architecture so individual assessment engines can be updated independently.
+
+NFR-26: Both operating-system editions shall use a common internal findings schema and core analysis engine.
+
+NFR-27: OS-specific functionality shall be implemented through separate platform adapters.
+
+NFR-28: The system shall support updating integrated scanner versions without requiring a complete redesign of the application.
+5.6 Privacy and data handling
+
+NFR-29: Assessment data shall be stored locally within the customer's environment.
+
+NFR-30: The platform shall avoid storing complete sensitive values when a finding can be represented using masked values or cryptographic fingerprints.
+
+NFR-31: Network capture and retention shall be limited to the authorised assessment scope.
+
+NFR-32: The platform shall allow administrators to manage stored scan history and assessment data.
+6. External Interface Requirements
+6.1 User interface
+
+The platform shall provide a browser-based local dashboard accessible from the host machine or authorised devices on the customer's internal network.
+
+The dashboard shall contain the following main screens:
+
+Screen
+	
+
+Main functionality
+
+Login
+	
+
+User authentication
+
+Overview
+	
+
+Overall security status and priority findings
+
+Assets
+	
+
+Registered and discovered assets
+
+Scan Management
+	
+
+Create, start, stop and review scans
+
+Source Code
+	
+
+Repository registration and source-code findings
+
+Dependencies
+	
+
+Component inventory, SBOM and vulnerabilities
+
+Firmware
+	
+
+Firmware upload and analysis results
+
+Network
+	
+
+Host discovery, services, ports and network findings
+
+Traffic Monitoring
+	
+
+Traffic analysis and communication findings
+
+API Security
+	
+
+Registered endpoints and API findings
+
+Configurations
+	
+
+Configuration assessments and baseline deviations
+
+Findings
+	
+
+Unified vulnerability and issue management
+
+Remediation
+	
+
+Prioritised corrective actions and verification
+
+Reports
+	
+
+Generate and export assessment reports
+
+Settings
+	
+
+Environment, users, permissions and platform configuration
+6.2 Hardware interfaces
+
+The platform shall interact with:
+
+    Network interfaces used for authorised packet capture.
+
+    Storage devices containing source-code repositories and firmware files.
+
+    Supported system interfaces for asset and configuration collection.
+
+    Network interfaces connected to mirrored switch ports or authorised gateway capture points.
+
+6.3 Software interfaces
+
+The platform shall communicate with integrated scanners through their supported command-line interfaces, APIs and structured output formats.
+
+The backend shall provide interfaces between:
+
+    The dashboard and the backend API.
+
+    The backend and the scan orchestration engine.
+
+    The orchestration engine and external scanning tools.
+
+    The scanning tools and the findings normalisation engine.
+
+    The analysis engine and the local database.
+
+    The reporting engine and report-export functionality.
+
+6.4 Network interfaces
+
+The platform shall use local network communication for dashboard access and communication with authorised monitored assets.
+
+It shall support:
+
+    TCP/IP-based network discovery.
+
+    Passive packet capture on supported interfaces.
+
+    HTTP and HTTPS application assessment.
+
+    Supported service and protocol identification.
+
+    Local communication between the dashboard and backend.
+
+7. Use Case Specifications
+7.1 Primary use cases
+
+UC-01: Register organisation environment
+
+    Actor: Administrator
+
+    Precondition: The administrator is authenticated.
+
+    Main flow:
+
+        The administrator opens environment settings.
+
+        The administrator registers the organisation's name and environment details.
+
+        The administrator defines authorised network ranges and assessment targets.
+
+        The system validates and saves the configuration.
+
+    Postcondition: The environment is registered and available for assessment.
+
+    UC-02: Discover network assets
+
+    Actor: Administrator
+
+    Precondition: An authorised network scope has been registered.
+
+    Main flow:
+
+        The administrator selects network discovery.
+
+        The system scans the defined scope.
+
+        The system identifies reachable hosts, ports and services.
+
+        Discovered assets are added to the inventory.
+
+    Postcondition: The asset inventory is updated.
+
+    UC-03: Perform source-code security assessment
+
+    Actor: Developer / Administrator
+
+    Precondition: A supported repository has been registered.
+
+    Main flow:
+
+        The user selects the repository.
+
+        The user initiates a source-code assessment.
+
+        The system executes the relevant code and secret scanners.
+
+        Scanner results are normalised.
+
+        Findings are displayed with file locations and remediation guidance.
+
+    Postcondition: Source-code findings are stored in the platform.
+
+    UC-04: Analyse firmware
+
+    Actor: Administrator / Security Analyst
+
+    Precondition: A supported firmware image is available.
+
+    Main flow:
+
+        The user uploads the firmware image.
+
+        The system validates the input.
+
+        The firmware analysis module extracts supported contents in an isolated environment.
+
+        The system scans extracted files and components.
+
+        Results are normalised and displayed.
+
+    Postcondition: Firmware findings are available for review.
+
+    UC-05: Monitor network traffic
+
+    Actor: Administrator
+
+    Precondition: A supported network capture interface has been configured.
+
+    Main flow:
+
+        The administrator selects the authorised interface.
+
+        The administrator starts passive monitoring.
+
+        The system captures and analyses traffic.
+
+        The system identifies insecure communication and potential data exposure.
+
+        Findings and connection metadata are saved.
+
+    Postcondition: Traffic assessment results are available.
+
+    UC-06: Perform API security assessment
+
+    Actor: Developer / Security Analyst
+
+    Precondition: An authorised application endpoint has been registered.
+
+    Main flow:
+
+        The user selects the application.
+
+        The user configures the permitted testing scope.
+
+        The system performs supported web and API security tests.
+
+        The system records vulnerabilities and supporting evidence.
+
+        Findings are displayed for review.
+
+    Postcondition: API assessment findings are stored.
+
+    UC-07: Review and prioritise findings
+
+    Actor: Administrator / Security Analyst
+
+    Precondition: At least one assessment has produced findings.
+
+    Main flow:
+
+        The user opens the findings dashboard.
+
+        The system displays findings grouped by severity and category.
+
+        The user selects a finding.
+
+        The system displays affected assets, evidence and remediation guidance.
+
+        The user updates the finding's status.
+
+    Postcondition: The finding's status and review history are updated.
+
+    UC-08: Verify remediation
+
+    Actor: Developer / Administrator
+
+    Precondition: A finding has been assigned for remediation.
+
+    Main flow:
+
+        The user applies the required correction outside the platform.
+
+        The user initiates a relevant reassessment.
+
+        The system compares the new results with previous findings.
+
+        The system identifies whether the issue remains present.
+
+        The finding is updated accordingly.
+
+    Postcondition: The remediation status is recorded.
+
+    UC-09: Generate security report
+
+    Actor: Administrator / Security Analyst
+
+    Precondition: Assessment results are available.
+
+    Main flow:
+
+        The user opens the reporting section.
+
+        The user selects the assessment scope and date range.
+
+        The system compiles relevant findings and assessment information.
+
+        The system generates a report.
+
+        The user exports the report.
+
+    Postcondition: A security assessment report is generated.
+
+7.2 General use-case exception handling
+
+The system shall handle the following situations:
+
+    An asset cannot be reached.
+
+    A scan is interrupted or times out.
+
+    A scanner produces invalid or incomplete output.
+
+    A file or firmware image is unsupported.
+
+    A user attempts to scan an unauthorised target.
+
+    A network interface does not have sufficient permissions for packet capture.
+
+    A vulnerability database is unavailable or outdated.
+
+In these situations, the platform shall record the failure or limitation and provide an understandable message without terminating unrelated application functionality.
+8. Data Requirements
+8.1 Main data entities
+
+Entity
+	
+
+Important attributes
+
+User
+	
+
+User ID, username, password hash, role
+
+Organisation
+	
+
+Organisation ID, name, configuration
+
+Asset
+	
+
+Asset ID, name, type, IP address, operating system
+
+Repository
+	
+
+Repository ID, location, language, version
+
+Firmware
+	
+
+Firmware ID, filename, type, hash, analysis status
+
+Application
+	
+
+Application ID, name, base URL, registered endpoints
+
+Scan
+	
+
+Scan ID, scan type, target, start time, completion time, status
+
+Finding
+	
+
+Finding ID, title, category, severity, confidence, status
+
+Evidence
+	
+
+Evidence ID, finding ID, source, location, description
+
+Dependency
+	
+
+Component ID, name, version, vulnerability references
+
+Configuration
+	
+
+Configuration ID, asset ID, baseline, current state
+
+Remediation
+	
+
+Remediation ID, finding ID, recommendation, verification status
+
+Audit Log
+	
+
+Event ID, user, action, timestamp, result
+8.2 Finding data structure
+
+All integrated scanners shall produce or be converted into a common finding structure.
+
+Field
+	
+
+Description
+
+Finding ID
+	
+
+Unique identifier
+
+Title
+	
+
+Short issue description
+
+Category
+	
+
+Vulnerability category
+
+Severity
+	
+
+Critical, High, Medium, Low or Informational
+
+Confidence
+	
+
+Confidence in the finding
+
+Source
+	
+
+Tool or assessment module that detected it
+
+Asset
+	
+
+Affected asset or application
+
+Location
+	
+
+File, line, endpoint, port or component
+
+Evidence
+	
+
+Supporting technical information
+
+Description
+	
+
+Explanation of the issue
+
+Recommendation
+	
+
+Suggested remediation
+
+Status
+	
+
+Current finding lifecycle state
+
+First detected
+	
+
+Initial detection timestamp
+
+Last detected
+	
+
+Most recent detection timestamp
+8.3 Data storage
+
+The initial release shall use a local SQLite database for structured application data.
+
+Large scan artefacts, firmware images and traffic capture files shall be managed separately from ordinary database records. The database shall store references and metadata rather than embedding unnecessarily large binary files.
+9. System Architecture and Module Design
+9.1 Backend architecture
+
+The backend shall use a modular architecture consisting of:
+
+    API layer: Handles dashboard requests and authentication.
+
+    Environment manager: Maintains registered environments and authorised scopes.
+
+    Asset manager: Discovers and maintains assets.
+
+    Scan orchestrator: Selects, schedules and executes appropriate scanning tools.
+
+    Assessment modules: Integrate individual scanning applications.
+
+    Result normaliser: Converts scanner output into the unified findings format.
+
+    Correlation engine: Connects related findings and affected assets.
+
+    Risk engine: Calculates finding severity and prioritisation.
+
+    Remediation manager: Maintains corrective actions and verification status.
+
+    Reporting engine: Generates security reports.
+
+    Database layer: Stores application records and scan history.
+
+    OS adapter layer: Provides Linux- and Windows-specific functionality.
+
+9.2 Operating-system-specific components
+
+Function
+	
+
+Linux implementation
+	
+
+Windows implementation
+
+Network capture
+	
+
+libpcap
+	
+
+Npcap
+
+Process and system information
+	
+
+procfs and system interfaces
+	
+
+Windows system APIs
+
+Network information
+	
+
+Netlink and system utilities
+	
+
+Windows networking APIs
+
+Firewall inspection
+	
+
+nftables / iptables interfaces
+	
+
+Windows Firewall APIs
+
+Service management
+	
+
+systemd
+	
+
+Windows Service
+
+Security permissions
+	
+
+Linux users, groups and capabilities
+	
+
+Windows service accounts and permissions
+
+The common engine shall interact with these components through defined interfaces so that assessment logic is not duplicated.
+9.3 Scan execution flow
+User selects assessmentValidate user permissionsValidate target scopeIdentify asset typeSelect appropriate scannersExecute scanners in controlledenvironmentsCollect scanner outputsNormalise findingsDeduplicate and correlateCalculate risk and confidenceStore findings locallyDisplay results andremediationGenerate report or verify fixes
+9.4 Deployment architecture
+
+The system shall be deployable as a local application within the customer's network.
+
+    The backend and dashboard shall run on a designated local host.
+
+    The local database shall store the platform's structured records.
+
+    Scanning tools shall be executed as managed local processes or isolated workers.
+
+    Network monitoring shall use an authorised capture interface.
+
+    Optional endpoint-specific collection shall be supported through the relevant installed collectors where required for the assessment.
+
+The platform shall not assume that installation on one device automatically provides visibility into every other device's traffic.
+10. Safety and Operational Constraints
+
+These requirements are particularly important because the platform itself performs security testing.
+
+    All assessment targets must be registered and authorised.
+
+    Active testing must be limited to the defined scope.
+
+    Passive traffic monitoring and active vulnerability testing must be clearly distinguished.
+
+    Default scanning profiles must avoid destructive operations.
+
+    Tests that may disrupt services must require approval.
+
+    Firmware and untrusted files must be processed in isolated environments.
+
+    Scanner processes must have restricted permissions.
+
+    External network access from analysis workers must be controlled.
+
+    The system must not allow an AI component or scanner result to execute arbitrary commands on the host.
+
+    Remediation instructions must not be applied automatically to production systems.
+
+    Scanner outputs and uploaded files must be treated as untrusted input.
+
+    The platform must disclose incomplete scans and areas it could not assess.
+
+The platform shall also distinguish a vulnerability match from confirmed exploitability. A component having a known CVE does not automatically mean that the vulnerable functionality is reachable or exploitable in the customer's environment.
+11. Acceptance Criteria
+
+The initial release shall be considered functionally acceptable when the following conditions are met.
+
+ID
+	
+
+Acceptance criterion
+
+AC-01
+	
+
+The application installs and runs on supported Linux systems.
+
+AC-02
+	
+
+The application installs and runs on supported Windows systems.
+
+AC-03
+	
+
+Both editions provide the same core dashboard and findings functionality.
+
+AC-04
+	
+
+Administrators can register authorised assessment environments and scopes.
+
+AC-05
+	
+
+The platform can discover hosts, open ports and services within an authorised network range.
+
+AC-06
+	
+
+The platform can scan a supported source-code repository and display evidence-backed findings.
+
+AC-07
+	
+
+The platform can identify supported exposed secrets in registered repositories.
+
+AC-08
+	
+
+The platform can identify vulnerable dependencies and generate an SBOM for supported projects.
+
+AC-09
+	
+
+The platform can analyse supported container images and configurations.
+
+AC-10
+	
+
+The platform can extract and analyse supported firmware images in an isolated environment.
+
+AC-11
+	
+
+The platform can perform supported network vulnerability and TLS configuration checks.
+
+AC-12
+	
+
+The platform can passively analyse authorised network traffic and identify supported insecure communications.
+
+AC-13
+	
+
+The platform can perform supported API and web application security tests against registered targets.
+
+AC-14
+	
+
+Results from integrated tools are converted into the unified finding format.
+
+AC-15
+	
+
+Duplicate findings are identified and related findings can be correlated.
+
+AC-16
+	
+
+Findings are prioritised and include evidence and remediation guidance.
+
+AC-17
+	
+
+Users can track findings through their lifecycle.
+
+AC-18
+	
+
+Users can rerun assessments to verify remediation.
+
+AC-19
+	
+
+Users can generate and export security reports.
+
+AC-20
+	
+
+Core assessment and findings-management functionality operates without mandatory cloud services.
+
+AC-21
+	
+
+Failure of one scanning tool does not crash the entire application.
+
+AC-22
+	
+
+The application prevents active scans outside the authorised scope.
+12. Limitations of the Initial Release
+
+The following capabilities are deliberately outside the scope of this SRS and shall not be treated as initial-release deliverables:
+
+    Advanced machine-learning-based behavioural anomaly detection.
+
+    Guaranteed zero-day vulnerability detection.
+
+    Firmware emulation and dynamic firmware execution analysis.
+
+    Automatic patch installation or automatic production remediation.
+
+    Full-time endpoint detection and response (EDR).
+
+    Automated incident response and containment.
+
+    Advanced identity-provider integrations and enterprise-wide identity governance.
+
+    Automated exploitation or penetration testing beyond the defined safe assessment checks.
+
+    A cloud-hosted multi-tenant management platform.
+
+The system may identify suspicious behaviour or potentially vulnerable components using its implemented checks, but it must not claim to detect every unknown vulnerability or compromise.
+13. Final Project Deliverable
+
+The completed first release shall consist of:
+
+    A Linux edition of the local security auditing application.
+
+    A Windows edition of the local security auditing application.
+
+    A common backend and security analysis engine.
+
+    A browser-based local dashboard.
+
+    Integrated security scanning and analysis applications.
+
+    A unified asset and findings database.
+
+    A findings correlation and risk-prioritisation engine.
+
+    A remediation and verification workflow.
+
+    A report generation and export module.
+
+    Installation, configuration and user documentation.
+
+The central development objective is not to recreate Nmap, Zeek, Semgrep, Trivy or the other established scanners. It is to build the unified product around them: one application that knows what to scan, selects the appropriate tools, understands their outputs, connects related vulnerabilities, prioritises the actual risks and tells the business what needs to be fixed.
+14. Requirements Traceability
+
+The following table maps the principal functional areas to the integrated applications and the platform's own development responsibilities.
+
+Functional area
+	
+
+External application(s)
+	
+
+Our own development
+
+Asset discovery
+	
+
+Nmap
+	
+
+Asset inventory and relationships
+
+Network vulnerabilities
+	
+
+Nmap, Nuclei
+	
+
+Scope management, result correlation
+
+Traffic monitoring
+	
+
+Zeek
+	
+
+Traffic findings and asset correlation
+
+Source-code analysis
+	
+
+Semgrep
+	
+
+Repository management and findings
+
+Secret detection
+	
+
+Gitleaks
+	
+
+Secret-risk assessment and safe display
+
+Dependencies
+	
+
+Trivy, Syft, Grype
+	
+
+Component inventory and vulnerability tracking
+
+Container assessment
+	
+
+Trivy, Checkov
+	
+
+Unified container findings
+
+Firmware analysis
+	
+
+EMBA, Binwalk
+	
+
+Firmware workflow and findings
+
+API security
+	
+
+OWASP ZAP, Nuclei
+	
+
+API inventory and result management
+
+Configuration checks
+	
+
+Checkov, Trivy
+	
+
+Configuration baselines and drift
+
+Risk prioritisation
+	
+
+Scanner severity data
+	
+
+Unified risk-scoring engine
+
+Remediation
+	
+
+Scanner recommendations where available
+	
+
+Remediation workflow and fix verification
+
+Reporting
+	
+
+None required
+	
+
+Report generation and export
+
+This is the baseline SRS for the initial release. It establishes what the product must do while separating the capabilities provided by existing applications from the functionality that must be developed as the project's own contribution.
+
+The next engineering document should be the detailed dependency and integration specification: exact versions, operating-system compatibility, installation requirements, licences, input/output formats, and the interface through which each external application will communicate with the core engine.
+
+This is the baseline SRS for the initial release. It establishes what the product must do while separating the capabilities provided by existing applications from the functionality that must be developed as the project's own contribution.

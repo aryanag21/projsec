@@ -1,0 +1,64 @@
+name: CI (Windows Priority & Linux Parity)
+
+on:
+  push:
+    branches: [main, "phase/**", "slice/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dev dependencies
+        run: python -m pip install -e ./shared -e ./scanners -e ./collectors -e ./worker -e "./backend[dev]"
+      - name: Lint and type-check backend
+        working-directory: backend
+        run: |
+          ruff check app migrations tests ../shared ../scanners ../collectors ../worker ../packaging/windows/service_host.py ../scripts/build_intel_bundle.py
+          mypy app ../shared ../scanners ../collectors ../worker ../packaging/windows/service_host.py ../scripts/build_intel_bundle.py
+      - name: Run migrations and pytest
+        working-directory: backend
+        env:
+          SECPLATFORM_DATA_DIR: ${{ runner.temp }}/secplatform-win-data
+        run: |
+          alembic upgrade head
+          pytest -v
+
+  backend-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dev dependencies
+        run: python -m pip install -e ./shared -e ./scanners -e ./collectors -e ./worker -e "./backend[dev]"
+      - name: Lint, type-check, migrate, and test
+        working-directory: backend
+        env:
+          SECPLATFORM_DATA_DIR: ${{ runner.temp }}/secplatform-linux-data
+        run: |
+          ruff check app migrations tests ../shared ../scanners ../collectors ../worker ../packaging/windows/service_host.py ../scripts/build_intel_bundle.py
+          mypy app ../shared ../scanners ../collectors ../worker ../packaging/windows/service_host.py ../scripts/build_intel_bundle.py
+          alembic upgrade head
+          pytest -v
+
+  frontend-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install, lint, test, and build frontend dashboard
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build

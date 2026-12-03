@@ -1,0 +1,21 @@
+services:
+  secplatform:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: secplatform-local
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - secplatform_data:/var/lib/secplatform/data
+    environment:
+      SECPLATFORM_ENVIRONMENT: prod
+      SECPLATFORM_DATA_DIR: /var/lib/secplatform/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+volumes:
+  secplatform_data:
